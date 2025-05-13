@@ -1,6 +1,6 @@
 import { LoggedPricingGateway } from "./logged-pricing-gateway.js";
 import { RealPricingGateway } from "./pricing-gateway.js";
-import { EventProcessor } from "./processor.js";
+import { EventProcessor } from "./event-processor.js";
 import { QueryLog } from "./query-log.js";
 
 export const Registry = {
@@ -9,7 +9,10 @@ export const Registry = {
   pricingGateway: null as LoggedPricingGateway | null,
 
   init() {
-    const real = new RealPricingGateway();
-    this.pricingGateway = new LoggedPricingGateway(real, this.queryLog, this.processor);
+    this.pricingGateway = new LoggedPricingGateway(
+      new RealPricingGateway(),
+      this.queryLog,
+      this.processor
+    );
   }
 };

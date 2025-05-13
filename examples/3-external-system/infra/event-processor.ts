@@ -7,20 +7,18 @@ export class EventProcessor {
 
   async process(event: DomainEvent): Promise<void> {
     this.currentEvent = event;
-    
     await event.apply();
-
     this.log.push(event);
     this.currentEvent = null;
   }
 
-  /** Replay past events to rebuild state; gateways see no currentEvent, so skip I/O. */
-  async replay(ship: Ship): Promise<void> {
-    this.currentEvent = null;
-    ship.reset();
+  async replay(): Promise<void> {
+    this.log.forEach(e => 'ship' in e && (e.ship as Ship).reset());
 
     for (const event of this.log) {
+      this.currentEvent = event;
       await event.apply()
+      this.currentEvent = null;
     }
   }
 }
