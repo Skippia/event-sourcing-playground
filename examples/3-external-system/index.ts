@@ -13,13 +13,13 @@ async function main() {
 
   // Process arrival events
   await Registry.processor.process(new ArrivalEvent(new Date('2024-11-03'), shipAggregate, cargoAggregate));
-  // await Registry.processor.process(new ArrivalEvent(new Date('2024-12-03'), shipAggregate, cargo2Aggregate));
+  await Registry.processor.process(new ArrivalEvent(new Date('2024-12-03'), shipAggregate, cargo2Aggregate));
 
-  // console.log('After first run:', shipAggregate);
+  console.log('After first run:', shipAggregate);
 
   // Replay all events to rebuild state
   await Registry.processor.replay(shipAggregate);
-  // console.log('After replay:', shipAggregate);
+  console.log('After replay:', shipAggregate);
 }
 
 main().catch(console.error);
