@@ -1,7 +1,7 @@
+import { Ship } from "./ship";
+import { DomainEvent } from "./types";
+import { Port, Cargo } from "./value-objects";
 
-import { Ship } from './ship';
-import { DomainEvent } from './types';
-import { Port, Cargo } from './value-objects';
 
 export class ArrivalEvent extends DomainEvent {
   constructor(

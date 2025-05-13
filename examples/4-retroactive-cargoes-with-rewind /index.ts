@@ -1,8 +1,7 @@
-import { ArrivalEvent, LoadEvent } from "./cargo-events";
-import { EventProcessor } from "./event-processor";
-import { ReplacementEvent } from "./replacement-event";
-import { Ship } from "./ship";
-import { Cargo, Port } from "./value-objects";
+import { ArrivalEvent, LoadEvent } from "./domain/cargo-events";
+import { Ship } from "./domain/ship";
+import { Cargo, Port } from "./domain/value-objects";
+import { EventProcessor } from "./infra/event-processor";
 
 const processor = new EventProcessor();
 const sfoPort = new Port('SFO');

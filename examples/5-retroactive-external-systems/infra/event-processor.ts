@@ -1,11 +1,17 @@
-// src/eventProcessor.ts
+import { ReplacementEvent } from "../domain/replacement-event";
+import { DomainEvent } from "../domain/types";
+import { IRewindable } from "./replay-buffer";
 
-import { DomainEvent } from './types';
-import { ReplacementEvent } from './replacement-event';
 
-export class EventProcessor {
+export class EventProcessor implements IRewindable {
   public readonly log: DomainEvent[] = [];
+
+  /** If true, exceptions during processing bubble up */
   public shouldRethrow = false;
+
+  public onRewindStarted: () => void = () => { };
+  public onRewindFinished: () => void = () => { };
+  public onReplayFinished: () => void = () => { };
 
   process(ev: DomainEvent): void {
     try {
@@ -17,10 +23,11 @@ export class EventProcessor {
         this.basicProcess(ev);
       }
     } catch (err) {
-      console.error('Error processing event', ev, (err as Error).message);
+      console.error("Error processing event", ev, (err as Error).message);
       ev.processingError = err as Error;
       if (this.shouldRethrow) throw err;
     }
+
     this.insertToLog(ev);
   }
 
@@ -29,43 +36,47 @@ export class EventProcessor {
     this.log.sort((a, b) => a.occurred.getTime() - b.occurred.getTime());
   }
 
-  /** Standard apply */
   private basicProcess(ev: DomainEvent): void {
     ev.apply();
   }
+
   private basicReverse(ev: DomainEvent): void {
     ev.reverse();
   }
 
-  /** Out-of-order detection */
+  /** Detect if the new event’s timestamp is earlier than the last logged */
   private outOfOrder(ev: DomainEvent): boolean {
     if (this.log.length === 0) return false;
     const last = this.log[this.log.length - 1];
     return last.after(ev);
   }
 
-  /** Handle late-arriving events */
+  /** Rewind all consequences, apply the late event, replay */
   private processOutOfOrder(ev: DomainEvent): void {
+    this.onRewindStarted();
     this.rewindTo(ev);
+    this.onRewindFinished();
+
     this.basicProcess(ev);
     this.replayAfter(ev);
+
+    this.onReplayFinished();
   }
 
-  /** Rewind: reverse all consequences of base */
+  /** Undo all events strictly after `base` */
   private rewindTo(base: DomainEvent): void {
     const cons = this.consequences(base);
-
     for (let i = cons.length - 1; i >= 0; i--) {
       this.basicReverse(cons[i]);
     }
   }
 
-  /** Events after base and not ignored */
+  /** All non‑ignored events after `base` */
   private consequences(base: DomainEvent): DomainEvent[] {
     return this.log.filter(e => e.isConsequenceOf(base));
   }
 
-  /** Replay forward consequences */
+  /** Reapply those same consequences in order */
   private replayAfter(base: DomainEvent): void {
     for (const e of this.consequences(base)) {
       this.basicProcess(e);
@@ -73,53 +84,59 @@ export class EventProcessor {
   }
 
   private processReplacement(e: ReplacementEvent): void {
-    // console.debug(e.original.shouldIgnoreOnReplay, e.replacement === null, e.hasPriorReplacement)
+    this.onRewindStarted();
 
     if (e.original.shouldIgnoreOnReplay) {
-      throw new Error('Cannot replace twice');
+      throw new Error("Cannot replace twice");
     } else if (e.replacement === null) {
-      console.log('...Process rejection...')
+      console.log(`Reject ${e.original.constructor.name} event at ${e.original.occurred}\n`);
       this.processRejection(e);
     } else if (e.hasPriorReplacement) {
+      console.log(`Replace ${e.original.constructor.name} event at ${e.original.occurred} which should be earlier (at ${e.replacement.occurred})\n`);
       this.processReplacementBeforeOriginal(e);
     } else {
+      console.log(`Replace ${e.original.constructor.name} event at ${e.original.occurred} which should be later (at ${e.replacement.occurred})\n`);
       this.processReplacementAfterOriginal(e);
     }
+
+    this.onReplayFinished();
   }
 
-  /** Rejection: remove original */
+  /** Case: reject the original, no replacement */
   private processRejection(e: ReplacementEvent): void {
     this.rewindTo(e.original);
     this.basicReverse(e.original);
     e.original.reject();
+    this.onRewindFinished();
+
     this.replayAfter(e.original);
   }
 
-  /** A prior replacement exists before original */
+  /** Case: replacement timestamp < original timestamp */
   private processReplacementBeforeOriginal(e: ReplacementEvent): void {
     this.rewindTo(e.replacement!);
+    this.onRewindFinished();
+
     e.original.reject();
+
     this.basicProcess(e.replacement!);
     this.replayAfter(e.replacement!);
   }
 
-  /** Original is earlier than replacement */
+  /** Case: original < replacement */
   private processReplacementAfterOriginal(e: ReplacementEvent): void {
-    // 1. Reverse all events after based
     this.rewindTo(e.original);
-    // 2. Reverse original event
     this.basicReverse(e.original);
-    // 3. Marked original event as rejected
+    this.onRewindFinished();
+
     e.original.reject();
-    // 4. Apply events between original and replacement
+
     this.replayBetween(e.original, e.replacement!);
-    // 5. Apply replacement event
     this.basicProcess(e.replacement!);
-    // 6. Replay events after replacement
     this.replayAfter(e.replacement!);
   }
 
-  /** Replay events between two points */
+  /** Replay only those events between two points (exclusive of `first`, exclusive of `last`) */
   private replayBetween(first: DomainEvent, last: DomainEvent): void {
     for (const e of this.log) {
       if (e.isConsequenceOf(first) && last.after(e)) {
