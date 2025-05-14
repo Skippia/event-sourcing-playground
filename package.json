@@ -5,9 +5,11 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "1-tracking-ships": "tsx ./examples/1-tracking-ships/index.ts",
-    "2-reverse-event": "tsx ./examples/2-reverse-event/index.ts",
-    "3-external-system": "tsx ./examples/3-external-system/index.ts"
+    "1-tracking-ships": "tsx ./1-tracking-ships/index.ts",
+    "2-reverse-event": "tsx ./2-reverse-event/index.ts",
+    "3-external-system": "tsx ./3-external-system/index.ts",
+    "4-retroactive-cargoes-with-rewind": "tsx ./4-retroactive-cargoes-with-rewind/index.ts",
+    "5-retroactive-external-systems": "tsx ./5-retroactive-external-systems/index.ts"
   },
   "keywords": [],
   "author": "",
