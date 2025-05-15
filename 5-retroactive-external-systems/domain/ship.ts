@@ -1,4 +1,5 @@
-import { Cargo, Port } from "./value-objects";
+import { Cargo } from "./cargo";
+import {  Port } from "./value-objects";
 
 export class Ship {
   public cargoes: Cargo[] = [];

@@ -1,7 +1,8 @@
+import { Cargo } from "./domain/cargo";
 import { ArrivalEvent, LoadEvent } from "./domain/cargo-events";
 import { ReplacementEvent } from "./domain/replacement-event";
 import { Ship } from "./domain/ship";
-import { Cargo, Port } from "./domain/value-objects";
+import { Port } from "./domain/value-objects";
 import { Registry } from "./infra/registry";
 
 async function main() {
@@ -11,7 +12,7 @@ async function main() {
 
   const processor = Registry.processor;
 
-  const sfo = new Port("US"); 
+  const sfo = new Port("US");
   const ch = new Port("China");
   const ca = new Port("Canada");
 

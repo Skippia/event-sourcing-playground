@@ -1,7 +1,8 @@
 import { Registry } from "../infra/registry";
+import { Cargo } from "./cargo";
 import { Ship } from "./ship";
 import { DomainEvent } from "./types";
-import { Cargo, Port } from "./value-objects";
+import {  Port } from "./value-objects";
 
 /**
  * Send notification to gateway if cargo has been in Canada and arrived in US
