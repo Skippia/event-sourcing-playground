@@ -10,14 +10,13 @@ export class ReplacementEvent extends DomainEvent {
   }
 
   apply(): void {
-    throw new Error('ReplacementEvent.process() should never be called directly');
+    throw new Error("ReplacementEvent should not be applied directly");
   }
 
   reverse(): void {
-    throw new Error('ReplacementEvent.reverse() should never be called');
+    throw new Error("ReplacementEvent should not be reversed directly");
   }
 
-  /** Has a prior replacement before the original? */
   get hasPriorReplacement(): boolean {
     if (!this.replacement) return false;
     return this.original.after(this.replacement);

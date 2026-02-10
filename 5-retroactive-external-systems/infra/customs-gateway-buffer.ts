@@ -42,23 +42,25 @@ export class CustomsGatewayBuffer implements IAdjustable {
 
   adjust(toCancelEvents: IGatewayEvent[], toNotifyEvents: IGatewayEvent[]) {
     toCancelEvents.forEach(e => {
-      const key = this.calculateKey({
-        arrivalDate: e.arrivalDate, ship: e.ship, port: e.port, customMessage: e.customMessage
-      })
+      e.apply()
+      // const key = this.calculateKey({
+      //   arrivalDate: e.arrivalDate, ship: e.ship, port: e.port, customMessage: e.customMessage
+      // })
 
-      new CustomsCancellationEvent(
-        key,
-        e.gateway, e.arrivalDate, e.ship, e.port, e.customMessage).apply();
+      // new CustomsCancellationEvent(
+      //   key,
+      //   e.gateway, e.arrivalDate, e.ship, e.port, e.customMessage).apply();
     });
 
     toNotifyEvents.forEach(e => {
-      const key = this.calculateKey({
-        arrivalDate: e.arrivalDate, ship: e.ship, port: e.port, customMessage: e.customMessage
-      })
+      e.apply()
+      // const key = this.calculateKey({
+      //   arrivalDate: e.arrivalDate, ship: e.ship, port: e.port, customMessage: e.customMessage
+      // })
 
-      new CustomsNotificationEvent(
-        key,
-        e.gateway, e.arrivalDate, e.ship, e.port, e.customMessage).apply()
+      // new CustomsNotificationEvent(
+      //   key,
+      //   e.gateway, e.arrivalDate, e.ship, e.port, e.customMessage).apply()
     });
   }
 
